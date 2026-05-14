@@ -46,10 +46,10 @@ function parseMoviesResponse(raw: any[]): MoviesResponse {
       // pages is an array of HATEOAS links for pagination
       for (const link of item.pages) {
         if (link.rel === 'next') {
-          const url = new URL(link.href)
+          const url = new URL(link.href, BASE_URL)
           nextPage = Number(url.searchParams.get('page'))
         } else if (link.rel === 'prev') {
-          const url = new URL(link.href)
+          const url = new URL(link.href, BASE_URL)
           prevPage = Number(url.searchParams.get('page'))
         }
       }
