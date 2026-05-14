@@ -29,8 +29,9 @@ export default function MovieFilters({ filters, onChange }: MovieFiltersProps) {
     [filters, onChange]
   )
 
-  // Only trigger title search on Enter or blur to avoid firing on every keystroke
   const commitTitle = () => update({ title: titleInput })
+
+  const hasActiveFilters = filters.title || filters.genre || filters.language || filters.release_year
 
   return (
     <div className="flex flex-wrap gap-3 items-end">
@@ -42,18 +43,16 @@ export default function MovieFilters({ filters, onChange }: MovieFiltersProps) {
         >
           Title
         </label>
-        <div className="flex gap-1">
-          <input
-            id="filter-title"
-            type="text"
-            value={titleInput}
-            onChange={(e) => setTitleInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && commitTitle()}
-            onBlur={commitTitle}
-            placeholder="Search titles…"
-            className="flex-1 text-sm px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-        </div>
+        <input
+          id="filter-title"
+          type="text"
+          value={titleInput}
+          onChange={(e) => setTitleInput(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && commitTitle()}
+          onBlur={commitTitle}
+          placeholder="Search titles…"
+          className="w-full text-sm px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
       </div>
 
       {/* Genre */}
@@ -72,9 +71,7 @@ export default function MovieFilters({ filters, onChange }: MovieFiltersProps) {
         >
           <option value="">All genres</option>
           {GENRES.map((g) => (
-            <option key={g} value={g}>
-              {g}
-            </option>
+            <option key={g} value={g}>{g}</option>
           ))}
         </select>
       </div>
@@ -118,8 +115,8 @@ export default function MovieFilters({ filters, onChange }: MovieFiltersProps) {
         />
       </div>
 
-      {/* Clear */}
-      {(filters.title || filters.genre || filters.language || filters.release_year) && (
+      {/* Clear filters */}
+      {hasActiveFilters && (
         <button
           onClick={() => {
             setTitleInput('')
