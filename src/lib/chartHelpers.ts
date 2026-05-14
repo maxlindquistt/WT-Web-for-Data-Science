@@ -5,14 +5,26 @@
 
 import type { Genre, Movie } from '@/types/api'
 
-/** Safely parse a JSON-encoded string field; returns [] on failure. */
+/** Safely parse a JSON-encoded string field; returns [] on failure.
+ *  The WT1 API serialises these fields with Python-style single quotes,
+ *  so we normalise to double quotes before parsing.
+ */
 function safeJsonParse<T>(raw: string | null | undefined): T[] {
   if (!raw) return []
   try {
+    // First attempt: valid JSON
     const parsed = JSON.parse(raw)
     return Array.isArray(parsed) ? parsed : []
   } catch {
-    return []
+    try {
+      // Second attempt: replace Python-style single quotes with double quotes.
+      // Genre/company names don't contain apostrophes so this is safe here.
+      const fixed = raw.replace(/'/g, '"')
+      const parsed = JSON.parse(fixed)
+      return Array.isArray(parsed) ? parsed : []
+    } catch {
+      return []
+    }
   }
 }
 
