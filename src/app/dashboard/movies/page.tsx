@@ -24,22 +24,20 @@ export default function MoviesPage() {
 
   function handleFilterChange(next: Filters) {
     setFilters(next)
-    setPage(1) // reset to page 1 on any filter change
+    setPage(1)
   }
 
   const movies = data?.movies ?? []
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Browse Movies</h1>
-          {data && (
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-              {data.count.toLocaleString()} movies found
-            </p>
-          )}
-        </div>
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Browse Movies</h1>
+        {data && (
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+            {data.count.toLocaleString()} movies found
+          </p>
+        )}
       </div>
 
       <MovieFilters filters={filters} onChange={handleFilterChange} />
