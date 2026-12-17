@@ -1,88 +1,103 @@
-# Assignment WT - Web for Data Science
+# CineScope – Movie Data Explorer
 
-## Project Name
+An interactive dashboard for exploring a dataset of 45,000+ movies, with charts, a filterable movie browser, and AI-powered semantic search.
 
-CineScope - Movie Data Explorer
+## Features
 
-## Objective
+- **GitHub sign-in:** OAuth 2.0 authentication through NextAuth.js.
+- **Interactive dashboard:** four charts built from a sample of 12,500+ movies:
+  - Genre frequency (bar chart)
+  - Rating distribution (histogram)
+  - Movies released per year (line chart)
+  - Budget vs. revenue (log-scale scatter plot)
+- **Movie browser:** browse every movie in the dataset, 20 per page, filtered by title, genre, language or release year. Loading skeletons show while data loads.
+- **Movie detail pages:** overview, cast, runtime, budget, revenue and a link to IMDb.
+- **Semantic search:** describe what you want to watch in plain English, for example *"a tense thriller set on a submarine"*, and get the best-matching movies back, each with a short reason it matched.
 
-Create a functional, visually engaging, and *interactive* data visualization web application that consumes the API you built in the previous assignment. The application must authenticate users via OAuth and be publicly accessible.
+## How the semantic search works
 
-CineScope is an interactive dashboard for exploring a dataset of over 45,000 movies. After logging in with GitHub, users can browse the dataset through four charts, a filterable and paginated movie browser, individual movie detail pages, and a semantic search feature powered by Google Gemini. The search lets users describe what they are looking for in plain language and get relevant results back, ranked by how well they match the description.
+1. **Query understanding:** Gemini reads the query and extracts structured parameters such as genres and keywords.
+2. **Candidate retrieval:** those parameters are used to fetch candidate movies from the movie API.
+3. **Re-ranking:** Gemini scores each candidate against the original query and returns the top 20, each with a short explanation.
 
-## Deployed Application
+All Gemini calls run server-side in a Next.js Route Handler, so the API key never reaches the browser.
 
-> URL: https://cu2145.camp.lnu.se
-
-## Requirements
-
-See [all requirements in Issues](../../issues/). Close issues as you implement them. Create additional issues for any custom functionality.
-
-### Functional Requirements
-
-| Requirement | Issue | Status |
-|---|---|---|
-| API Integration -- the app consumes your WT1 API | [#14](../../issues/14) | Done |
-| OAuth Authentication -- users log in via OAuth 2.0 | [#15](../../issues/15) | Done |
-| Interactive data visualization with aggregation/adaptation for 10 000+ data points | [#11](../../issues/11) | Done |
-| Efficient loading -- pagination, lazy loading, loading indicators | [#13](../../issues/13) | Done |
-
-### Non-Functional Requirements
-
-| Requirement | Issue | Status |
-|---|---|---|
-| Clear and well-structured code | [#1](../../issues/1) | Done |
-| Code reuse | [#2](../../issues/2) | Done |
-| Dependency management and scripts | [#3](../../issues/3) | Done |
-| Source code documentation | [#4](../../issues/4) | Done |
-| Coding standard | [#5](../../issues/5) | Done |
-| Examiner can follow the creation process | [#6](../../issues/6) | Done |
-| Publicly accessible over the internet | [#7](../../issues/7) | Done |
-| Keys and tokens handled correctly | [#8](../../issues/8) | Done |
-| Complete assignment report with correct links | [#9](../../issues/9) | Done |
-
-### VG -- AI/ML Feature (optional)
-
-For a VG grade, integrate **one** AI/ML feature into the application. Pick one below or propose your own of similar scope. See the [VG issue](../../issues/12) for full details and acceptance criteria.
-
-| Option | Status |
-|---|---|
-| Semantic Search -- natural language queries matched by meaning | Done |
-| Content-Based Recommendations -- "items similar to this one" | |
-| Sentiment Analysis -- analyze and visualize text sentiment | |
-| Text Summarization / Generation -- LLM-powered summaries | |
-| Clustering & Grouping -- auto-group similar items visually | |
-| RAG -- natural language Q&A grounded in your dataset | |
-| Other: *describe* | |
-
-The semantic search works in two stages. First, Gemini reads the user's query and extracts structured parameters like genre and keywords, which are used to fetch candidate movies from the WT1 API. Then Gemini scores each candidate for relevance to the original query and returns the top 20 results with a short explanation for each match. The Gemini API key is only used server-side inside a Next.js Route Handler and never reaches the browser.
-
-## Core Technologies Used
+## Tech stack
 
 | Layer | Choice |
 |---|---|
-| **Visualization** | Chart.js via react-chartjs-2 |
-| **Front-end** | Next.js 15 (App Router, TypeScript) |
-| **Styling** | Tailwind CSS |
-| **Authentication** | NextAuth.js v5 with GitHub OAuth |
-| **Data fetching** | SWR |
-| **AI/ML** | Google Gemini API (gemini-2.0-flash-lite) |
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS v4 |
+| Charts | Chart.js via react-chartjs-2 |
+| Data fetching | SWR |
+| Authentication | NextAuth.js v5 (GitHub provider) |
+| AI | Google Gemini (`@google/genai`) |
 
-Next.js was chosen because its Route Handlers let all WT1 API calls happen server-side, which avoids CORS and TLS issues that would come up if the browser tried to call the API directly. Chart.js handles all four chart types needed and integrates cleanly with React through react-chartjs-2. SWR makes paginated browsing smooth by keeping the previous page visible while the next one loads. Tailwind CSS keeps styling consistent and includes dark mode support. Gemini was picked for the AI feature because it has a free tier, responds fast enough for interactive use, and reliably returns structured JSON.
+All requests to the movie API go through Next.js Route Handlers instead of the browser, which avoids CORS and TLS issues. SWR keeps the current page on screen while the next one loads, so paging doesn't flash empty results.
 
-## How to Use
+## Getting started
 
-Visit the app and sign in with your GitHub account. After logging in you will land on the dashboard.
+### Prerequisites
 
-The dashboard shows four charts built from over 12,500 movies sampled from the dataset. The genre bar chart shows which genres appear most often. The rating histogram shows how vote averages are distributed across the dataset. The release year line chart shows how many movies came out each year. The budget vs revenue scatter plot shows financial performance on a log scale so both small and large productions are visible.
+- Node.js 20+
+- A [GitHub OAuth app](https://github.com/settings/developers) (callback URL: `http://localhost:3000/api/auth/callback/github`)
+- A [Google Gemini API key](https://aistudio.google.com)
 
-The Movies page lets you browse all 45,000+ movies, 20 at a time. You can filter by title, genre, language, or release year. Clicking a movie card opens a detail page with the full overview, cast, runtime, budget, revenue, and a link to the IMDb page.
+### Setup
 
-The Search page is where the AI feature lives. Type a description of what you want to watch in plain English, for example "a tense thriller set on a submarine" or "lighthearted comedies from the 1990s", and the app will return the most relevant movies from the dataset along with a short reason for each result.
+```bash
+git clone https://github.com/maxlindquistt/WT-Web-for-Data-Science.git
+cd WT-Web-for-Data-Science
+npm install
+cp .env.example .env.local
+```
+
+Fill in `.env.local`:
+
+| Variable | Description |
+|---|---|
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | Credentials from your GitHub OAuth app |
+| `AUTH_SECRET` | Random secret for NextAuth (`openssl rand -base64 32`) |
+| `GEMINI_API_KEY` | Google Gemini API key |
+| `NEXT_PUBLIC_API_BASE_URL` | Base URL of the movie API |
+
+Then start the dev server:
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000.
+
+### Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Build for production |
+| `npm start` | Run the production build |
+| `npm run lint` / `lint:fix` | Lint with ESLint |
+| `npm run format` / `format:check` | Format with Prettier |
+
+## Project structure
+
+```
+src/
+├── app/
+│   ├── api/          # Route Handlers: auth, movies, chart data, semantic search
+│   └── dashboard/    # Dashboard, movie browser, movie details, search pages
+├── components/       # Auth, charts, movies, search and UI components
+├── hooks/            # SWR data hooks (useMovies, useChartData, useSemanticSearch)
+├── lib/              # API client, auth config, chart helpers, Gemini client
+└── types/            # Shared TypeScript types
+```
+
+## Background
+
+I built CineScope as a project for the *Web Technology – Web for Data Science* course at Linnaeus University. It uses a movie REST API that I built in an earlier assignment.
 
 ## Acknowledgements
 
-- Movie dataset served by the WT1 API built in the previous assignment
 - [NextAuth.js](https://authjs.dev/) for authentication
 - [Chart.js](https://www.chartjs.org/) for data visualization
 - [SWR](https://swr.vercel.app/) for data fetching
